@@ -77,7 +77,7 @@ public enum ChordQuality
     Major, Minor, Dom7, Maj7, Min7, Sus2, Sus4, Add9, Dim, Aug, Sixth, Min6, Ninth, Power5
 }
 
-public sealed record BarreSpan(int Fret, int FromString, int ToString, int Finger);
+public sealed record BarreSpan(int Fret, int StartString, int EndString, int Finger);
 
 public sealed record ChordVoicing(
     string Id,

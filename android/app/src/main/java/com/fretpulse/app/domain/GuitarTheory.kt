@@ -100,7 +100,7 @@ data class ChordVoicing(val title: String, val frets: IntArray) {
 
     fun midiNotes(): IntArray {
         val std = intArrayOf(40, 45, 50, 55, 59, 64)
-        return frets.mapIndexedNotNull { idx, f -> if (f >= 0) std[idx] + f else null }.toIntArray()
+        return frets.toList().mapIndexedNotNull { idx, f -> if (f >= 0) std[idx] + f else null }.toIntArray()
     }
 }
 
@@ -134,7 +134,7 @@ object ChordLibrary {
 
     fun identifyChords(frets: IntArray): List<String> {
         val std = intArrayOf(40, 45, 50, 55, 59, 64)
-        val midis = frets.mapIndexedNotNull { idx, f -> if (idx < 6 && f >= 0) std[idx] + f else null }
+        val midis = frets.toList().mapIndexedNotNull { idx, f -> if (idx < 6 && f >= 0) std[idx] + f else null }
         if (midis.size < 2) return emptyList()
         val bassPc = ((midis.min() % 12) + 12) % 12
         val pcs = midis.map { ((it % 12) + 12) % 12 }.toSet()
