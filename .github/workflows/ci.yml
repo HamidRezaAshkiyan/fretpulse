@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  verify-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build & Run FretPulseSelfTest + Bundle FretPulse.app
+        run: |
+          chmod +x scripts/build.sh
+          ./scripts/build.sh 1.0.0
+
+  verify-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "11.0.x"
+      - name: Test & Publish Windows WinUI 3 App
+        shell: pwsh
+        run: ./scripts/build.ps1 -Configuration Release -Platform x64 -Version 1.0.0
+
+  verify-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+      - name: Run Android Unit Tests & Build Release APK
+        working-directory: android
+        run: |
+          gradle testDebugUnitTest --stacktrace
+          gradle assembleRelease --stacktrace
+      - name: Audit Zero INTERNET Permission
+        working-directory: android
+        run: |
+          AAPT2=$(find "${ANDROID_HOME}/build-tools" -name aapt2 | sort -V | tail -n 1)
+          PERMS=$("$AAPT2" dump permissions app/build/outputs/apk/release/app-release.apk)
+          echo "$PERMS"
+          if echo "$PERMS" | grep -qi "android.permission.INTERNET"; then
+            echo "ERROR: android.permission.INTERNET detected in APK!"
+            exit 1
+          fi

@@ -1,0 +1,34 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FretPulse.Core", "src\FretPulse.Core\FretPulse.Core.csproj", "{A11B2C3D-4E5F-4A6B-8C7D-111111111111}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FretPulse.App", "src\FretPulse.App\FretPulse.App.csproj", "{A11B2C3D-4E5F-4A6B-8C7D-222222222222}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FretPulse.Core.Tests", "tests\FretPulse.Core.Tests\FretPulse.Core.Tests.csproj", "{A11B2C3D-4E5F-4A6B-8C7D-333333333333}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|ARM64 = Debug|ARM64
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|ARM64 = Release|ARM64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A11B2C3D-4E5F-4A6B-8C7D-111111111111}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A11B2C3D-4E5F-4A6B-8C7D-111111111111}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A11B2C3D-4E5F-4A6B-8C7D-111111111111}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A11B2C3D-4E5F-4A6B-8C7D-111111111111}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A11B2C3D-4E5F-4A6B-8C7D-222222222222}.Debug|x64.ActiveCfg = Debug|x64
+		{A11B2C3D-4E5F-4A6B-8C7D-222222222222}.Debug|x64.Build.0 = Debug|x64
+		{A11B2C3D-4E5F-4A6B-8C7D-222222222222}.Release|x64.ActiveCfg = Release|x64
+		{A11B2C3D-4E5F-4A6B-8C7D-222222222222}.Release|x64.Build.0 = Release|x64
+		{A11B2C3D-4E5F-4A6B-8C7D-333333333333}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A11B2C3D-4E5F-4A6B-8C7D-333333333333}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A11B2C3D-4E5F-4A6B-8C7D-333333333333}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A11B2C3D-4E5F-4A6B-8C7D-333333333333}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal

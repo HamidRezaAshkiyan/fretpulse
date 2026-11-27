@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0b0e18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="FretPulse">
+  <title>FretPulse v1.0.0 — Guitar Tuner, Rhythm, Chords &amp; Scales (macOS, Windows, Android &amp; iOS WebApp)</title>
+  <link rel="icon" type="image/png" href="./icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div id="beatFlashLayer" class="beat-flash-layer" aria-hidden="true"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <img src="./icons/icon-192.png" alt="FretPulse App Icon">
+        <div>
+          <div class="brand-title">
+            <span>FretPulse</span>
+            <span class="version-pill">v1.0.0</span>
+          </div>
+          <div class="brand-sub">Animated Tuner · Visual Metronome · Rhythm &amp; Jam · Chords &amp; Scales</div>
+        </div>
+      </div>
+
+      <div class="pill-group">
+        <button type="button" id="micToggleBtn" class="dl-btn primary">🎙 Start Live Mic</button>
+        <button type="button" id="iosInstallBtn" class="dl-btn">📱 iOS Home Screen</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="landing-banner" aria-label="Native Downloads">
+    <div class="hero-card">
+      <div>
+        <strong style="font-size:1.05rem;">Native Apps for Every Platform + Instant iOS WebApp</strong>
+        <div style="font-size:0.84rem; color:var(--muted); margin-top:0.2rem;">
+          Built natively in Swift 6 (macOS), .NET 11 + WinUI 3 (Windows), Kotlin + Jetpack Compose (Android), and Web Audio PWA for iPhone &amp; iPad.
+        </div>
+      </div>
+      <div class="hero-downloads">
+        <a class="dl-btn primary" href="https://github.com/HamidRezaAshkiyan/fretpulse/releases/latest/download/FretPulse-v1.0.0-macos-arm64.dmg">🍎 macOS (.dmg)</a>
+        <a class="dl-btn" href="https://github.com/HamidRezaAshkiyan/fretpulse/releases/latest/download/FretPulse-v1.0.0-Windows-x64.zip">🪟 Windows (.zip)</a>
+        <a class="dl-btn" href="https://github.com/HamidRezaAshkiyan/fretpulse/releases/latest/download/FretPulse-v1.0.0-android.apk">🤖 Android (.apk)</a>
+        <a class="dl-btn" href="https://github.com/HamidRezaAshkiyan/fretpulse" target="_blank" rel="noopener">⭐ GitHub</a>
+      </div>
+    </div>
+  </section>
+
+  <main class="studio-shell">
+    <div class="tablist-wrap">
+      <div id="studioTablist" class="tablist-scroller" role="tablist" focusgroup="tablist nomemory" aria-label="FretPulse Guitar Studio">
+        <button type="button" role="tab" id="tab-tuner" aria-selected="true" focusgroupstart>🎯 Animated Tuner</button>
+        <button type="button" role="tab" id="tab-metronome" aria-selected="false">⏱ Metronome</button>
+        <button type="button" role="tab" id="tab-rhythm" aria-selected="false">🥁 Rhythm &amp; Jam</button>
+        <button type="button" role="tab" id="tab-chords" aria-selected="false">🎸 Chords &amp; Finder</button>
+        <button type="button" role="tab" id="tab-scales" aria-selected="false">🎼 Scales &amp; Finder</button>
+      </div>
+    </div>
+
+    <div class="panels-stack">
+      <!-- PANEL 1: ANIMATED TUNER -->
+      <section role="tabpanel" id="panel-tuner" aria-labelledby="tab-tuner">
+        <div class="panel-inner">
+          <h2 class="panel-heading" tabindex="-1" style="margin:0 0 0.85rem; font-size:1.15rem;">Animated Auto, Manual &amp; Pro Strobe Guitar Tuner</h2>
+          <div class="tuner-grid">
+            <div class="subcard">
+              <div class="row-between">
+                <div>
+                  <strong id="tuningNameLabel">Standard Guitar</strong>
+                  <div id="tuningNotesLabel" style="font-size:0.8rem; color:var(--accent); font-family:ui-monospace,monospace;">E2 · A2 · D3 · G3 · B3 · E4</div>
+                </div>
+                <div class="pill-group">
+                  <button type="button" id="hs3x3Btn" class="chip-btn active">3+3 Acoustic</button>
+                  <button type="button" id="hsStratBtn" class="chip-btn">6-in-Line Strat</button>
+                </div>
+              </div>
+
+              <div id="autoDetectBanner" style="margin-top:0.65rem; padding:0.55rem 0.75rem; border-radius:10px; background:var(--surface); font-size:0.83rem; font-weight:700; color:var(--accent);">
+                Auto-Detect Ready — Tap Live Mic, tap any Peg, or run Simulated Pluck
+              </div>
+
+              <canvas id="headstockCanvas" class="headstock-stage" width="390" height="340"></canvas>
+              <div id="stringButtonsStrip" class="string-strip"></div>
+            </div>
+
+            <div class="subcard" style="display:flex; flex-direction:column; justify-content:space-between; gap:1rem;">
+              <div class="row-between">
+                <div class="pill-group" role="group" aria-label="Tuner Mode">
+                  <button type="button" class="chip-btn active" data-tmode="auto">Auto</button>
+                  <button type="button" class="chip-btn" data-tmode="manual">Manual Ear</button>
+                  <button type="button" class="chip-btn" data-tmode="pro">Pro Strobe</button>
+                </div>
+
+                <label style="font-size:0.82rem; font-weight:700;">
+                  Tuning:
+                  <select id="tuningPresetSelect" style="margin-left:0.35rem; padding:0.38rem 0.6rem; border-radius:8px; background:var(--card); color:var(--text); border:1px solid var(--border);"></select>
+                </label>
+              </div>
+
+              <div>
+                <canvas id="strobeCanvas" class="strobe-strip" width="520" height="54" hidden></canvas>
+                <canvas id="gaugeCanvas" width="500" height="195" style="width:100%; max-width:500px; display:block; margin:0 auto;"></canvas>
+                <div class="note-readout">
+                  <div id="detectedNoteBig" class="note-big">—</div>
+                  <div id="detectedCentsText" class="note-cents">0.0 cents · A4 = 440 Hz</div>
+                </div>
+              </div>
+
+              <div class="row-between">
+                <button type="button" id="demoTuneBtn" class="dl-btn primary">✨ Simulate Detuned Pluck → Smooth Tune-In</button>
+                <div style="flex:1; min-width:180px;">
+                  <label for="a4Slider" style="font-size:0.78rem; font-weight:700; display:flex; justify-content:space-between;">
+                    <span>A4 Calibration</span>
+                    <span id="a4ValueText">440 Hz</span>
+                  </label>
+                  <input type="range" id="a4Slider" min="415" max="465" step="1" value="440">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 2: VISUAL & SOUND METRONOME -->
+      <section role="tabpanel" id="panel-metronome" aria-labelledby="tab-metronome" hidden="until-found">
+        <div class="panel-inner">
+          <h2 class="panel-heading" tabindex="-1" style="margin:0 0 0.85rem; font-size:1.15rem;">Visual Pendulum &amp; Sound Metronome</h2>
+          <div class="tuner-grid">
+            <div class="subcard" style="text-align:center;">
+              <div id="tempoItalianLabel" style="font-size:0.8rem; font-weight:800; color:var(--accent); letter-spacing:0.08em;">MODERATO</div>
+              <div id="bpmBigReadout" style="font-size:3.2rem; font-weight:900;">110 BPM</div>
+              <canvas id="pendulumCanvas" width="380" height="220" style="width:100%; max-width:380px; display:block; margin:0.4rem auto;"></canvas>
+              <div id="beatOrbsRow" class="beat-orbs"></div>
+              <div style="font-size:0.78rem; color:var(--muted);">Tap any beat orb to cycle Accent → Normal → Mute</div>
+            </div>
+
+            <div class="subcard" style="display:flex; flex-direction:column; gap:1.1rem;">
+              <div class="row-between">
+                <button type="button" id="metroPlayBtn" class="dl-btn primary" style="flex:1; justify-content:center; font-size:1rem; padding:0.85rem;">▶ START METRONOME</button>
+                <button type="button" id="tapTempoBtn" class="dl-btn">👆 Tap Tempo</button>
+              </div>
+
+              <div>
+                <label for="bpmSlider" style="font-weight:700; font-size:0.88rem; display:flex; justify-content:space-between;">
+                  <span>Tempo Slider</span>
+                  <span id="bpmSliderVal">110 BPM</span>
+                </label>
+                <input type="range" id="bpmSlider" min="30" max="260" step="1" value="110">
+              </div>
+
+              <div class="row-between">
+                <label style="font-size:0.85rem; font-weight:700;">
+                  Time Signature
+                  <select id="timeSigSelect" style="margin-left:0.4rem; padding:0.4rem; border-radius:8px; background:var(--card); color:var(--text); border:1px solid var(--border);">
+                    <option value="4">4/4</option>
+                    <option value="3">3/4</option>
+                    <option value="6">6/8</option>
+                    <option value="5">5/4</option>
+                  </select>
+                </label>
+
+                <label style="font-size:0.85rem; font-weight:700;">
+                  Click Voice
+                  <select id="clickVoiceSelect" style="margin-left:0.4rem; padding:0.4rem; border-radius:8px; background:var(--card); color:var(--text); border:1px solid var(--border);">
+                    <option value="woodblock">Woodblock</option>
+                    <option value="studio">Studio Click</option>
+                    <option value="digital">Digital Quartz</option>
+                    <option value="cowbell">Warm Cowbell</option>
+                  </select>
+                </label>
+              </div>
+
+              <label style="display:flex; align-items:center; gap:0.55rem; font-size:0.88rem; font-weight:700;">
+                <input type="checkbox" id="visualFlashCheck" checked>
+                Enable Downbeat Visual Halo Flash
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 3: RHYTHM DRUM BEATS & BACKING TRACKS -->
+      <section role="tabpanel" id="panel-rhythm" aria-labelledby="tab-rhythm" hidden="until-found">
+        <div class="panel-inner">
+          <h2 class="panel-heading" tabindex="-1" style="margin:0 0 0.85rem; font-size:1.15rem;">Rhythm Drum Beats, Strumming Coach &amp; Play-Along Jam Tracks</h2>
+          <div class="subcard" style="margin-bottom:1rem;">
+            <div class="row-between">
+              <button type="button" id="rhythmPlayBtn" class="dl-btn primary">▶ Play Groove &amp; Backing Track</button>
+              <label style="font-size:0.84rem; font-weight:700;">
+                Drum Beat:
+                <select id="drumGrooveSelect" style="padding:0.4rem; border-radius:8px; background:var(--card); color:var(--text); border:1px solid var(--border);"></select>
+              </label>
+              <label style="font-size:0.84rem; font-weight:700;">
+                Jam Track:
+                <select id="backingTrackSelect" style="padding:0.4rem; border-radius:8px; background:var(--card); color:var(--text); border:1px solid var(--border);"></select>
+              </label>
+              <label style="font-size:0.84rem; font-weight:700;">
+                Key:
+                <select id="jamKeySelect" style="padding:0.4rem; border-radius:8px; background:var(--card); color:var(--text); border:1px solid var(--border);"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="subcard" style="margin-bottom:1rem;">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--accent); margin-bottom:0.5rem;">LIVE PROGRESSION BARS &amp; 8TH-NOTE STRUMMING ARROWS</div>
+            <div id="progressionStrip" class="pill-group" style="margin-bottom:0.75rem;"></div>
+            <div id="strumPatternStrip" class="pill-group"></div>
+          </div>
+
+          <div class="subcard">
+            <div style="font-size:0.78rem; font-weight:800; color:var(--muted); margin-bottom:0.5rem;">16-STEP DRUM MATRIX (Tap any step to edit Kick / Snare / Hi-Hat)</div>
+            <div id="sequencerContainer" class="seq-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 4: CHORD LIBRARY & REVERSE CHORD FINDER -->
+      <section role="tabpanel" id="panel-chords" aria-labelledby="tab-chords" hidden="until-found">
+        <div class="panel-inner">
+          <h2 class="panel-heading" tabindex="-1" style="margin:0 0 0.85rem; font-size:1.15rem;">Chord Library &amp; Interactive Reverse Chord Finder</h2>
+          <div class="tuner-grid">
+            <div class="subcard">
+              <div id="chordRootPills" class="pill-group" style="margin-bottom:0.55rem;"></div>
+              <div id="chordQualityPills" class="pill-group" style="margin-bottom:0.8rem;"></div>
+              <div class="row-between">
+                <strong id="chordTitleLabel" style="font-size:1.25rem;">C Major</strong>
+                <button type="button" id="strumChordBtn" class="dl-btn primary">🔊 Strum Chord</button>
+              </div>
+              <canvas id="chordDiagramCanvas" width="320" height="250" style="display:block; margin:0.65rem auto 0;"></canvas>
+            </div>
+
+            <div class="subcard">
+              <div class="row-between" style="margin-bottom:0.65rem;">
+                <strong>Reverse Chord Finder (Tap frets 0–7)</strong>
+                <button type="button" id="strumFinderBtn" class="dl-btn">🔊 Strum Custom</button>
+              </div>
+              <div id="finderResultBadge" style="padding:0.6rem 0.85rem; border-radius:10px; background:var(--surface); color:var(--accent); font-weight:800; margin-bottom:0.75rem;">
+                Detected: C (C Major)
+              </div>
+              <div id="reverseFinderNeck" style="display:flex; flex-direction:column; gap:6px;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL 5: SCALE LIBRARY & SCALE FINDER -->
+      <section role="tabpanel" id="panel-scales" aria-labelledby="tab-scales" hidden="until-found">
+        <div class="panel-inner">
+          <h2 class="panel-heading" tabindex="-1" style="margin:0 0 0.85rem; font-size:1.15rem;">Interactive 13-Fret Scale Explorer &amp; Scale Finder</h2>
+          <div class="subcard" style="margin-bottom:1rem;">
+            <div class="row-between">
+              <div class="pill-group" id="scaleRootPills"></div>
+              <select id="scaleTypeSelect" style="padding:0.45rem 0.7rem; border-radius:10px; background:var(--card); color:var(--text); border:1px solid var(--border);"></select>
+              <button type="button" id="playScaleBtn" class="dl-btn primary">▶ Play Scale Run</button>
+            </div>
+          </div>
+
+          <div class="subcard">
+            <div style="font-size:0.82rem; color:var(--muted); margin-bottom:0.6rem;">Tap any illuminated note on the guitar neck to hear it plucked:</div>
+            <div class="fretboard-scroll">
+              <div id="scaleNeckContainer" class="fretboard-table"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="iosDialog" aria-labelledby="iosDialogTitle">
+    <h3 id="iosDialogTitle" style="margin-top:0;">Install FretPulse on iPhone / iPad</h3>
+    <ol style="line-height:1.65; padding-left:1.2rem; font-size:0.92rem;">
+      <li>Open this page in <strong>Safari</strong> on iOS / iPadOS.</li>
+      <li>Tap the <strong>Share</strong> button (<span aria-hidden="true">⬆️</span>) in the Safari toolbar.</li>
+      <li>Choose <strong>Add to Home Screen</strong>.</li>
+      <li>Launch <strong>FretPulse</strong> full-screen with offline support, live microphone tuner, metronome, drum beats &amp; chords!</li>
+    </ol>
+    <div style="text-align:right; margin-top:1rem;">
+      <button type="button" id="closeIosDialogBtn" class="dl-btn primary">Got It</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

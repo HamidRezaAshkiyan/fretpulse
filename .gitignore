@@ -1,0 +1,14 @@
+.DS_Store
+macos/.build/
+macos/dist/
+windows/**/bin/
+windows/**/obj/
+windows/dist/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.user
+*.suo
+.idea/
+.vscode/
