@@ -22,9 +22,15 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "11.0.x"
-      - name: Test & Publish Windows WinUI 3 App
+      - name: Ensure Inno Setup 6 is Installed
         shell: pwsh
-        run: ./scripts/build.ps1 -Configuration Release -Platform x64 -Version 1.0.0
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+      - name: Test & Publish Windows WinUI 3 App (.zip & Setup .exe)
+        shell: pwsh
+        run: ./scripts/build.ps1 -Configuration Release -Platform x64 -Version 1.0.0 -RequireInstaller
 
   verify-android:
     runs-on: ubuntu-latest

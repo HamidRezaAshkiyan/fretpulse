@@ -57,7 +57,7 @@ open /Applications/FretPulse.app
 
 ### Windows (Windows 10/11, .NET 11 + WinUI 3, PowerShell 7)
 ```powershell
-# Run xUnit tests, build & package FretPulse-v1.0.0-Windows-x64.zip
+# Run xUnit tests, build & package FretPulse-v1.0.0-Windows-x64.zip + Setup.exe (requires Inno Setup 6 for .exe)
 pwsh ./scripts/build.ps1 -Configuration Release -Platform x64
 
 # Install locally and create Start Menu shortcut

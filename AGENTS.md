@@ -16,7 +16,7 @@
 ./scripts/build.sh 1.0.0
 ./scripts/install.sh
 
-# Windows — xUnit tests & self-contained WinUI 3 publish
+# Windows — xUnit tests, self-contained WinUI 3 publish (.zip) & Inno Setup installer (.exe)
 pwsh ./scripts/build.ps1 -Configuration Release -Platform x64
 
 # Android — JVM unit tests & APK build (zero INTERNET permission enforced in CI)

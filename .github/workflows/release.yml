@@ -62,19 +62,28 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "11.0.x"
-      - name: Test & Package Windows WinUI 3 x64 ZIP
+      - name: Ensure Inno Setup 6 is Installed
+        shell: pwsh
+        run: |
+          if (-not (Get-Command iscc -ErrorAction SilentlyContinue) -and -not (Test-Path "C:\Program Files (x86)\Inno Setup 6\ISCC.exe")) {
+            choco install innosetup -y --no-progress
+          }
+      - name: Test & Package Windows WinUI 3 x64 ZIP & Setup EXE
         shell: pwsh
         env:
           TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
         run: |
-          ./scripts/build.ps1 -Configuration Release -Platform x64 -Version "$env:TAG_NAME"
-      - name: Upload Windows Release Asset
+          ./scripts/build.ps1 -Configuration Release -Platform x64 -Version "$env:TAG_NAME" -RequireInstaller
+      - name: Upload Windows Release Assets
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
         run: |
-          gh release upload "$env:TAG_NAME" "windows/dist/FretPulse-$env:TAG_NAME-Windows-x64.zip" --clobber
+          gh release upload "$env:TAG_NAME" `
+            "windows/dist/FretPulse-$env:TAG_NAME-Windows-x64-Setup.exe" `
+            "windows/dist/FretPulse-$env:TAG_NAME-Windows-x64.zip" `
+            --clobber
 
   release-android:
     needs: prepare-release
